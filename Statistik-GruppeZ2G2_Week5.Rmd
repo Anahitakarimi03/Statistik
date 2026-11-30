@@ -923,6 +923,139 @@ Keine Marke hat aber ausschließlich günstige oder ausschließlich teure Preise
 
 Außerdem sind die günstigen Marken beim Diesel weniger stark in sehr niedrig konzentriert (24 bis 27 % statt 33 bis 38 % bei E10). Ihre günstigen Preise verteilen sich gleichmäßiger auf sehr niedrig und niedrig. Insgesamt zeigen beide Plots dasselbe Muster: Ob eine Marke eher günstig oder eher teuer ist, gilt für E10 und Diesel gleichermaßen. Eine Marke, die bei E10 günstig ist, ist meistens auch bei Diesel günstig. Weil aber bei jeder Marke alle Kategorien vorkommen, bleibt der Einfluss der Marke kleiner als der der Uhrzeit.
 
+## Woche 6 -- 01.12.2026
+
+a. Berechnen Sie die relativen Häufigkeiten von `e10_median_qualitativ = sehr hoch` und von `diesel_median_qualitativ = sehr hoch` für jede Marke in `brand`. Visualisieren Sie die Werte sinnvoll und interpretieren sie.
+
+b. Berechnen Sie die relativen Häufigkeiten von `e10_median_qualitativ = sehr niedrig` und von `diesel_median_qualitativ = sehr niedrig` für jede Marke in `brand`. Visualisieren Sie die Werte sinnvoll und interpretieren sie.
+
+c. Benutzen Sie ein passendes Kontingenzmaß, um die Stärke des Zusammenhangs von `brand` und `e10_median_qualitativ` sowie von `brand` und `diesel_median_qualitativ` zu berechnen. Interpretieren Sie die Werte.
+
+d. Berechnen Sie die erwartete absolute Häufigkeit von `(brand = ARAL, diesel_median_qualitativ = sehr hoch)` im Falle von Unabhängigkeit. Was sagt uns der Wert in diesem Fall?
+
+### a. Anteil *sehr hoch* je Marke
+
+Wir verwenden die Kontingenztabellen `tab_e10` und `tab_diesel` aus Woche 5d. Mit `prop.table(..., 1)` erhalten wir die bedingten relativen Häufigkeiten innerhalb jeder Marke, z. B. $h(\text{sehr hoch} \mid \text{ARAL}) = h(\text{ARAL}, \text{sehr hoch}) / h(\text{ARAL})$. Daraus nehmen wir die Spalte *sehr hoch* für E10 und für Diesel.
+Als Vergleich berechnen wir auch den Anteil von *sehr hoch* über alle Marken zusammen. Wären Marke und Preiskategorie unabhängig, hätte jede Marke ungefähr diesen Anteil.
+
+```{r w6_sehr_hoch}
+bed_e10    <- prop.table(tab_e10, 1)
+bed_diesel <- prop.table(tab_diesel, 1)
+
+sehr_hoch <- rbind(E10    = bed_e10[, "sehr hoch"],
+                   Diesel = bed_diesel[, "sehr hoch"])
+gesamt_hoch <- c(E10    = mean(tanken$e10_median_qualitativ    == "sehr hoch", na.rm = TRUE),
+                 Diesel = mean(tanken$diesel_median_qualitativ == "sehr hoch", na.rm = TRUE))
+
+round(100 * sehr_hoch, 1)
+round(100 * gesamt_hoch, 1)
+```
+
+Für die Darstellung eignet sich ein gruppiertes Balkendiagramm: `brand` ist nominal, und pro Marke stehen die Balken für E10 und Diesel direkt nebeneinander, sodass man beide Kraftstoffe vergleichen kann. Die Marken sind wie in Woche 4c und 5d nach ihrem E10-Median sortiert. Die gestrichelten Linien zeigen den Anteil über alle Marken.
+
+```{r w6_plot_sehr_hoch, fig.width = 10, fig.height = 5}
+par(mar = c(8, 4, 4, 2))
+barplot(100 * sehr_hoch, beside = TRUE, col = c("orange", "steelblue"),
+        las = 2, cex.names = 0.8, ylim = c(0, 40),
+        ylab = "Anteil sehr hoch in %",
+        main = "Anteil der Preise in der Kategorie sehr hoch je Marke")
+abline(h = 100 * gesamt_hoch, col = c("orange", "steelblue"), lty = 2, lwd = 2)
+legend("topleft", legend = c("E10", "Diesel"), fill = c("orange", "steelblue"), bty = "n")
+par(mar = c(5, 4, 4, 2) + 0.1)
+```
+
+**Interpretation:** Über alle Marken sind `r round(100 * gesamt_hoch["E10"], 1)` % der E10-Preise und `r round(100 * gesamt_hoch["Diesel"], 1)` % der Dieselpreise *sehr hoch*. Die Marken weichen davon deutlich ab, und der Anteil steigt von links nach rechts fast gleichmäßig an.
+Bei den günstigen Marken HEM, JET, STAR und Sprint ist nur etwa jeder siebte Preis *sehr hoch* (`r round(100 * min(sehr_hoch["E10", ]), 1)` % bis `r round(100 * sehr_hoch["E10", "Sprint"], 1)` % bei E10).
+Bei ARAL ist es dagegen jeder dritte Preis (`r round(100 * sehr_hoch["E10", "ARAL"], 1)` % bei E10, `r round(100 * sehr_hoch["Diesel", "ARAL"], 1)` % bei Diesel), also fast dreimal so oft wie bei HEM. Ein Teil davon kommt von der Autobahntankstelle Avus (siehe Woche 5d).
+Die Balken für E10 und Diesel sind bei fast allen Marken etwa gleich hoch. Nur bei Shell ist der Anteil beim Diesel deutlich größer (`r round(100 * sehr_hoch["Diesel", "Shell"], 1)` % statt `r round(100 * sehr_hoch["E10", "Shell"], 1)` %). Ob eine Marke oft *sehr hohe* Preise hat, hängt also kaum vom Kraftstoff ab.
+
+### b. Anteil *sehr niedrig* je Marke
+
+Wir gehen genauso vor wie in a, nur mit der Spalte *sehr niedrig*.
+
+```{r w6_sehr_niedrig}
+sehr_niedrig <- rbind(E10    = bed_e10[, "sehr niedrig"],
+                      Diesel = bed_diesel[, "sehr niedrig"])
+gesamt_niedrig <- c(E10    = mean(tanken$e10_median_qualitativ    == "sehr niedrig", na.rm = TRUE),
+                    Diesel = mean(tanken$diesel_median_qualitativ == "sehr niedrig", na.rm = TRUE))
+
+round(100 * sehr_niedrig, 1)
+round(100 * gesamt_niedrig, 1)
+```
+
+```{r w6_plot_sehr_niedrig, fig.width = 10, fig.height = 5}
+par(mar = c(8, 4, 4, 2))
+barplot(100 * sehr_niedrig, beside = TRUE, col = c("orange", "steelblue"),
+        las = 2, cex.names = 0.8, ylim = c(0, 45),
+        ylab = "Anteil sehr niedrig in %",
+        main = "Anteil der Preise in der Kategorie sehr niedrig je Marke")
+abline(h = 100 * gesamt_niedrig, col = c("orange", "steelblue"), lty = 2, lwd = 2)
+legend("topright", legend = c("E10", "Diesel"), fill = c("orange", "steelblue"), bty = "n")
+par(mar = c(5, 4, 4, 2) + 0.1)
+```
+
+**Interpretation:** Hier ist das Bild umgekehrt zu a: Der Anteil *sehr niedriger* Preise fällt von links nach rechts. Bei HEM, JET, STAR und Sprint ist bei E10 gut ein Drittel der Preise *sehr niedrig* (`r round(100 * min(sehr_niedrig["E10", 1:4]), 1)` % bis `r round(100 * max(sehr_niedrig["E10", 1:4]), 1)` %), bei ARAL nur `r round(100 * sehr_niedrig["E10", "ARAL"], 1)` %. Wer bei ARAL tankt, erwischt also nur selten einen der günstigsten Preise.
+
+Anders als bei *sehr hoch* unterscheiden sich E10 und Diesel hier deutlich. Die gestrichelte Linie liegt bei E10 höher (`r round(100 * gesamt_niedrig["E10"], 1)` % statt `r round(100 * gesamt_niedrig["Diesel"], 1)` %), weil die 20 %-Grenze bei E10 genau auf dem häufigen Preis 1599 liegt (Woche 5c). Diese Preise kommen vor allem bei den günstigen Marken vor, deshalb sind deren E10-Balken besonders hoch. Beim Diesel liegen die günstigen Marken nur bei rund 25 %, die Unterschiede zwischen den Marken sind also kleiner. Bei ESSO und ARAL ist es sogar umgekehrt: Dort sind beim Diesel mehr Preise *sehr niedrig* als bei E10. Die Spanne zwischen höchstem und niedrigstem Anteil beträgt bei E10 `r format(round(100 * diff(range(sehr_niedrig["E10", ])), 1), nsmall = 1)` und bei Diesel `r round(100 * diff(range(sehr_niedrig["Diesel", ])), 1)` Prozentpunkte.
+
+Zusammen mit a zeigt sich: Die Marken links (HEM bis Sprint) haben überdurchschnittlich viele *sehr niedrige* und unterdurchschnittlich viele *sehr hohe* Preise, bei ESSO und ARAL ist es umgekehrt. AGIP ENI, TotalEnergies und Shell liegen dazwischen.
+
+### c. Stärke des Zusammenhangs
+
+`brand` ist nominal skaliert, deshalb können wir keinen Rangkorrelationskoeffizienten verwenden, sondern brauchen ein Kontingenzmaß. Wir nehmen den korrigierten Kontingenzkoeffizienten $C_{korr}$, der auf $\chi^2$ aufbaut:
+
+1. Erwartete Häufigkeiten bei Unabhängigkeit: $\tilde h_{ij} = \frac{h_{i\cdot} \cdot h_{\cdot j}}{n}$
+2. $\chi^2 = \sum_i \sum_j \frac{(h_{ij} - \tilde h_{ij})^2}{\tilde h_{ij}}$
+3. Kontingenzkoeffizient $C = \sqrt{\frac{\chi^2}{\chi^2 + n}}$
+4. $C$ kann höchstens $C_{max} = \sqrt{\frac{k-1}{k}}$ mit $k = \min(\text{Zeilen}, \text{Spalten})$ erreichen. Deshalb teilen wir durch $C_{max}$: $C_{korr} = C / C_{max}$ liegt zwischen 0 (kein Zusammenhang) und 1 (vollständiger Zusammenhang).
+
+Hier ist $k = \min(9, 5) = 5$. Zeilen mit fehlendem Preis sind in `table()` nicht enthalten, $n$ ist also die Anzahl der Zeilen mit Preis.
+
+```{r w6_kontingenz}
+c_korr <- function(tab) {
+  n         <- sum(tab)
+  erwartet  <- outer(rowSums(tab), colSums(tab)) / n
+  chi2      <- sum((tab - erwartet)^2 / erwartet)
+  C         <- sqrt(chi2 / (chi2 + n))
+  k         <- min(dim(tab))
+  C_max     <- sqrt((k - 1) / k)
+  c(n = n, chi2 = chi2, C = C, C_max = C_max, C_korr = C / C_max)
+}
+
+kontingenz <- rbind(E10 = c_korr(tab_e10), Diesel = c_korr(tab_diesel))
+round(kontingenz, 3)
+```
+
+**Interpretation:** Für E10 ist $C_{korr}$ = `r format(round(kontingenz["E10", "C_korr"], 3), nsmall = 3)`, für Diesel `r format(round(kontingenz["Diesel", "C_korr"], 3), nsmall = 3)`. Beide Werte liegen deutlich näher an 0 als an 1, es gibt also einen schwachen Zusammenhang zwischen Marke und Preiskategorie. Die Marke hat einen Einfluss auf den Preis, sie legt ihn aber bei weitem nicht fest. Das passt zu den Mosaikplots aus Woche 5d, in denen bei jeder Marke alle fünf Kategorien vorkommen, und zu Woche 4, wo die Uhrzeit einen größeren Einfluss hatte als die Marke.
+
+Bei E10 ist der Zusammenhang stärker als bei Diesel. Das deckt sich mit a, b und Woche 5d: Bei E10 unterscheiden sich die Marken stärker, vor allem bei *sehr niedrig*.
+
+Der $\chi^2$-Wert selbst ist sehr groß (`r format(round(kontingenz["E10", "chi2"]), big.mark = ".")` bzw. `r format(round(kontingenz["Diesel", "chi2"]), big.mark = ".")`). Das liegt aber vor allem an den rund `r format(round(kontingenz["E10", "n"], -3), big.mark = ".")` Preisen, denn $\chi^2$ wächst mit $n$. Deshalb kann man $\chi^2$ nicht direkt als Stärke des Zusammenhangs interpretieren, sondern braucht das normierte $C_{korr}$.
+
+### d. Erwartete Häufigkeit von (ARAL, Diesel *sehr hoch*)
+
+Bei Unabhängigkeit ist die erwartete absolute Häufigkeit $\tilde h_{ij} = \frac{h_{i\cdot} \cdot h_{\cdot j}}{n}$, also Zeilensumme mal Spaltensumme geteilt durch $n$. Wir rechnen mit `as.numeric()`, weil das Produkt der beiden Summen für ganze Zahlen in R zu groß ist.
+
+```{r w6_erwartet}
+h_aral      <- sum(tab_diesel["ARAL", ])        # alle Dieselpreise von ARAL
+h_sehr_hoch <- sum(tab_diesel[, "sehr hoch"])   # alle Dieselpreise "sehr hoch"
+n_diesel    <- sum(tab_diesel)
+
+erwartet_aral <- as.numeric(h_aral) * h_sehr_hoch / n_diesel
+beobachtet_aral <- tab_diesel["ARAL", "sehr hoch"]
+
+c(h_ARAL = h_aral, h_sehr_hoch = h_sehr_hoch, n = n_diesel)
+round(erwartet_aral, 1)
+beobachtet_aral
+round(beobachtet_aral / erwartet_aral, 2)
+```
+
+$\tilde h = \frac{`r h_aral` \cdot `r h_sehr_hoch`}{`r n_diesel`} \approx `r round(erwartet_aral, 1)`$
+
+**Interpretation:** Wäre die Preiskategorie beim Diesel unabhängig von der Marke, müssten bei ARAL rund `r format(round(erwartet_aral), big.mark = ".")` Dieselpreise *sehr hoch* sein, denn ARAL hätte dann denselben Anteil *sehr hoch* wie alle Marken zusammen (`r round(100 * gesamt_hoch["Diesel"], 1)` %). Tatsächlich sind es `r format(beobachtet_aral, big.mark = ".")`, also etwa `r round(beobachtet_aral / erwartet_aral, 2)`-mal so viele wie erwartet.
+
+ARAL hat also deutlich mehr *sehr hohe* Dieselpreise, als es bei Unabhängigkeit zu erwarten wäre. Das ist die größte positive Abweichung in der Spalte *sehr hoch* und trägt viel zum $\chi^2$-Wert aus c bei. Marke und Dieselpreis sind daher nicht unabhängig. ARAL ist beim Diesel überdurchschnittlich oft sehr teuer, was zu a und Woche 5d passt.
+
 ## Quellen
 
 [1] Tankerkönig UG, URL: <https://tankerkoenig.de>, letzter Aufruf: 24.11.2026
