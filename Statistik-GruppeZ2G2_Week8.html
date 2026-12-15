@@ -2601,8 +2601,8 @@ niedrige tatsächliche Dieselpreise schätzt das Modell zu hoch (Punkte
 über der Linie), und sehr hohe tatsächliche Preise schätzt es zu niedrig
 (Punkte unter der Linie). Die Schätzung ist zur Mitte hin
 “zusammengezogen”. Das ist typisch für Regressionen mit einem R² unter
-1. Die vertikale Breite der Wolke zeigt die Schätzfehler, wie sie dem
-Residual standard error von rund 40 entsprechen.</p>
+1. Der senkrechte Abstand eines Punkts zur roten Linie ist sein
+Schätzfehler (Residuum). Typisch sind etwa 40 Zehntel-Cent.</p>
 </div>
 <div id="d.-multivariate-modelle" class="section level3">
 <h3>d. Multivariate Modelle</h3>
@@ -2797,8 +2797,10 @@ hochsignifikant. Der E10-Preis bleibt der wichtigste Erklärer, und Monat
 und Marke ergänzen ihn.</li>
 </ul>
 <p>Auch das beste Modell lässt etwa 22 % der Streuung unerklärt
-(typischer Fehler 31,8 Zehntel-Cent). Es fehlt noch die Tageszeit, die
-in Woche 4 den stärksten Einfluss auf die Preise hatte.</p>
+(typischer Fehler 31,8 Zehntel-Cent). Ergänzen könnte man noch die
+Uhrzeit. Sie verschiebt zwar beide Preise ähnlich (Woche 7b), aber der
+Abstand zwischen E10 und Diesel schwankt im Tagesverlauf zwischen 1,0
+und 5,5 Cent (Woche 4b). Genau diese Information fehlt dem Modell.</p>
 </div>
 </div>
 </div>

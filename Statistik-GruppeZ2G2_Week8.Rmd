@@ -1315,7 +1315,7 @@ range(fitted(modell1))
 **Interpretation:** Die Punkte liegen nicht auf der roten Linie, sondern bilden eine flachere, breite Wolke.
 Der Grund ist, dass das Modell die Preise nur aus E10 schätzt und dadurch viel weniger Streuung abbildet: Die geschätzten Preise liegen zwischen `r round(min(fitted(modell1)))` und `r round(max(fitted(modell1)))`, die tatsächlichen zwischen `r min(reg_daten$diesel_median)` und `r max(reg_daten$diesel_median)`.
 Besonders sieht man: Sehr niedrige tatsächliche Dieselpreise schätzt das Modell zu hoch (Punkte über der Linie), und sehr hohe tatsächliche Preise schätzt es zu niedrig (Punkte unter der Linie). Die Schätzung ist zur Mitte hin "zusammengezogen". Das ist typisch für Regressionen mit einem R² unter 1.
-Die vertikale Breite der Wolke zeigt die Schätzfehler, wie sie dem Residual standard error von rund `r round(s1$sigma)` entsprechen.
+Der senkrechte Abstand eines Punkts zur roten Linie ist sein Schätzfehler (Residuum). Typisch sind etwa `r round(s1$sigma)` Zehntel-Cent.
 
 ### d. Multivariate Modelle
 
@@ -1387,7 +1387,7 @@ round(vergleich, 4)
 - **Zusammenspiel:** Modell 4 ist nur wenig besser als Modell 2. Das AIC (`r format(round(AIC(modell4)), big.mark = ".")` gegen `r format(round(AIC(modell2)), big.mark = ".")`) bevorzugt trotzdem Modell 4. Wenn man ein einfaches, gut erklärbares Modell sucht, reicht Modell 2.
 - **Wirkung von E10:** In allen Modellen ist die Steigung von `e10_median` ähnlich (zwischen `r round(min(sapply(modelle, function(m) coef(m)["e10_median"])), 3)` und `r round(max(sapply(modelle, function(m) coef(m)["e10_median"])), 3)`) und hochsignifikant. Der E10-Preis bleibt der wichtigste Erklärer, und Monat und Marke ergänzen ihn.
 
-Auch das beste Modell lässt etwa `r round(100 * (1 - summary(modell4)$r.squared))` % der Streuung unerklärt (typischer Fehler `r round(summary(modell4)$sigma, 1)` Zehntel-Cent). Es fehlt noch die Tageszeit, die in Woche 4 den stärksten Einfluss auf die Preise hatte.
+Auch das beste Modell lässt etwa `r round(100 * (1 - summary(modell4)$r.squared))` % der Streuung unerklärt (typischer Fehler `r round(summary(modell4)$sigma, 1)` Zehntel-Cent). Ergänzen könnte man noch die Uhrzeit. Sie verschiebt zwar beide Preise ähnlich (Woche 7b), aber der Abstand zwischen E10 und Diesel schwankt im Tagesverlauf zwischen 1,0 und 5,5 Cent (Woche 4b). Genau diese Information fehlt dem Modell.
 
 ## Quellen
 
